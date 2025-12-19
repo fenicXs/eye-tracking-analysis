@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+.conda/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Data (do not commit raw dataset files)
+data/raw/
+data/**/*.edf
+data/**/*.mat
+
+# Large/generated per-sample exports (regenerate via pipeline)
+data/processed/gaze_*.csv

@@ -1,0 +1,137 @@
+Project description:
+This project develops an end-to-end eye-tracking analysis pipeline using the EEGEyeNet Dots task dataset to extract meaningful behavioral attention metrics from raw gaze signals. The scope includes loading and parsing high-frequency gaze streams, performing rigorous data cleaning (validity filtering, blink detection), reconstructing trial structure from event annotations, and defining dynamic Areas of Interest (AOIs) based on true stimulus positions. The system then computes core behavioral indicators such as hit rate, time-to-first-fixation, and dwell time for each trial, providing a quantitative picture of visual attention and target acquisition performance. The project also includes reproducible code modules, notebooks for exploratory analysis, and visualization tools for validating gaze behavior, making it suitable both as a research-grade analytical workflow and as a strong portfolio project demonstrating signal processing, behavioral modeling, and structured experimentation skills.
+
+
+Eye-Tracking EEGEyeNet Project - Step-by-Step Instructions
+=========================================================
+
+0. Prerequisites
+----------------
+- Python 3.9+
+- git
+- A working C compiler is NOT strictly required for this small project, but
+  `mne` and `eoglearn` may pull in compiled dependencies. Using a Conda
+  distribution (Anaconda or Miniconda) is recommended.
+
+1. Create and activate a virtual environment
+--------------------------------------------
+
+Using conda (recommended):
+
+    conda create -n eegeyenet_et python=3.11
+    conda activate eegeyenet_et
+
+Or using venv:
+
+    python -m venv .venv
+    # Windows:
+    .venv\Scripts\activate
+    # macOS/Linux:
+    source .venv/bin/activate
+
+2. Install dependencies
+-----------------------
+
+From the root of the unzipped repo (the folder that contains README.md
+and requirements.txt):
+
+    pip install --upgrade pip
+    pip install -r requirements.txt
+
+Notes:
+
+- The `requirements.txt` file includes a Git URL for `eog-learn`:
+      git+https://github.com/lina-usc/eog-learn.git
+  This tells pip to clone and install `eoglearn` directly from GitHub.
+- If you are behind a firewall or need a proxy, configure that before
+  running `pip install`.
+
+3. (One-time) Download an example EEGEyeNet dots file
+-----------------------------------------------------
+
+The project uses `eoglearn.datasets.fetch_eegeyenet()` which will:
+
+- Create a default data folder (usually `~/mne_data/EEGEYENET-Data/...`)
+- Download an example file `EP10_DOTS1_EEG.mat` from OSF (if not cached)
+- Return a path that `eoglearn.io.read_raw_eegeyenet()` can load.
+
+You do *not* have to manually download the .mat file if this function
+succeeds.
+
+4. Run the pipeline script
+--------------------------
+
+From the repo root:
+
+    python main.py
+
+What this does:
+
+- Calls `eoglearn.datasets.fetch_eegeyenet()` to get the example file
+- Loads the raw data with `eoglearn.io.read_raw_eegeyenet()`
+- Extracts gaze data for the left eye (`L-GAZE-X`, `L-GAZE-Y`, `L-AREA`)
+- Cleans the gaze data:
+  - Marks invalid samples (NaNs or extreme coordinates)
+- Extracts dot-onset events from annotations
+- Uses official dot positions from EEGEyeNet via
+  `eoglearn.io.eegeyenet.get_dot_positions()`
+- Defines a 1-second trial window around each dot onset
+- Builds a per-trial AOI rectangle centered on the dot
+- Assigns each gaze sample to a trial and AOI
+- Computes per-trial metrics:
+  - Hit (0/1)
+  - Approximate Time-To-First-Hit (TTF_ms)
+  - Dwell_ms
+- Saves outputs to:
+  - `data/processed/gaze_EP10_DOTS1.csv`
+  - `data/processed/metrics_dots_example.csv`
+
+5. Inspect results
+------------------
+
+Open `data/processed/metrics_dots_example.csv` in a spreadsheet or with
+pandas to verify that:
+
+- There is one row per trial.
+- hit is 0 or 1.
+- TTF_ms >= 0 for all trials with hit == 1.
+- dwell_ms is non-negative and usually smaller than the trial window
+  length in ms.
+
+6. Use the notebooks (optional but recommended)
+-----------------------------------------------
+
+Start Jupyter:
+
+    jupyter notebook
+
+Open the notebooks in `notebooks/` in this order:
+
+1. `01_inspect_raw.ipynb` — basic inspection of the raw file and gaze
+   channels.
+2. `02_clean_gaze_and_trials.ipynb` — cleaning, trial assignment, AOIs.
+3. `03_metrics_and_plots.ipynb` — computing per-trial metrics and
+   plotting some diagnostics.
+
+These notebooks import functions from `src/eyetools/` so that the logic
+is not duplicated.
+
+7. Extending the project
+------------------------
+
+Ideas once the example file works:
+
+- Use `eoglearn.datasets.eegeyenet.get_subjects_runs(task="DOTS")` to
+  iterate over many subjects and runs.
+- Aggregate metrics across subjects and compute subject-level
+  statistics.
+- Add small ML models that predict hit/TTF/dwell from early gaze
+  samples.
+- Add more detailed visualizations (heatmaps, per-subject summary
+  plots).
+
+If anything fails, check error messages carefully and confirm:
+
+- The virtual environment is active.
+- `pip install -r requirements.txt` succeeded.
+- `python -c "import eoglearn, mne"` runs without error.

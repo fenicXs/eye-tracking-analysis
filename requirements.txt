@@ -1,0 +1,11 @@
+# Core scientific Python stack
+numpy
+pandas
+matplotlib
+seaborn
+scipy
+mne
+pymatreader
+
+# EOGLearn (installed directly from GitHub)
+git+https://github.com/lina-usc/eog-learn.git
